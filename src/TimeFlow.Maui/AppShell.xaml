@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:TimeFlow.Maui.Views"
+       x:Class="TimeFlow.Maui.AppShell"
+       FlyoutBehavior="Disabled"
+       Shell.NavBarHasShadow="False"
+       Shell.TabBarBackgroundColor="White"
+       Shell.TabBarTitleColor="{StaticResource PurplePrimary}"
+       Shell.TabBarUnselectedColor="{StaticResource TextMuted}">
+
+    <ShellContent Title="Đăng nhập"
+                  Route="login"
+                  ContentTemplate="{DataTemplate views:LoginPage}"
+                  Shell.NavBarIsVisible="False"
+                  Shell.TabBarIsVisible="False" />
+
+    <TabBar>
+        <ShellContent Title="Trang chủ" Route="home" ContentTemplate="{DataTemplate views:HomePage}" />
+        <ShellContent Title="Chấm công" Route="attendance" ContentTemplate="{DataTemplate views:AttendancePage}" />
+        <ShellContent Title="Lịch sử" Route="history" ContentTemplate="{DataTemplate views:HistoryPage}" />
+        <ShellContent Title="Nghỉ phép" Route="leave" ContentTemplate="{DataTemplate views:LeavePage}" />
+        <ShellContent Title="Hồ sơ" Route="profile" ContentTemplate="{DataTemplate views:ProfilePage}" />
+    </TabBar>
+</Shell>

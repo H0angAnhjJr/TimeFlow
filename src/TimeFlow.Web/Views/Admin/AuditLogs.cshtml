@@ -1,0 +1,68 @@
+@using TimeFlow.Core
+@using TimeFlow.Core.Entities
+@model IEnumerable<AuditLog>
+@{
+    ViewData["Title"] = "Nhật ký hệ thống";
+
+    string BadgeFor(string? action)
+    {
+        if (string.IsNullOrEmpty(action)) return "badge-neutral";
+        var a = action.ToLowerInvariant();
+        if (a.Contains("delete") || a.Contains("xo") || a.Contains("reject") || a.Contains("từ chối")) return "badge-absent";
+        if (a.Contains("create") || a.Contains("tạo") || a.Contains("thêm") || a.Contains("add")) return "badge-pending";
+        if (a.Contains("update") || a.Contains("cập nhật") || a.Contains("sửa") || a.Contains("edit")) return "badge-late";
+        if (a.Contains("approve") || a.Contains("duyệt") || a.Contains("login") || a.Contains("đăng nhập")) return "badge-ok";
+        return "badge-info";
+    }
+}
+
+<div class="page-head">
+    <div>
+        <h1>Nhật ký hệ thống</h1>
+        <p>200 hoạt động gần nhất</p>
+    </div>
+    <div class="page-head-actions">
+        <span class="badge badge-neutral">@Model.Count() bản ghi</span>
+    </div>
+</div>
+
+<div class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span class="emoji">📝</span>
+            <h3>Chưa có nhật ký</h3>
+            <p>Các hoạt động hệ thống sẽ được ghi lại tại đây.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Người dùng</th>
+                        <th>Hành động</th>
+                        <th>Đối tượng</th>
+                        <th>Chi tiết</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model)
+                    {
+                        <tr>
+                            <td class="cell-tabular">@VietnamTime.ToVn(l.CreatedAt).ToString("dd/MM HH:mm:ss")</td>
+                            <td class="text-muted">@(l.UserEmail ?? "-")</td>
+                            <td><span class="badge @BadgeFor(l.Action)">@l.Action</span></td>
+                            <td>@(l.EntityType ?? "-") @(l.EntityId != null ? $"#{l.EntityId}" : "")</td>
+                            <td class="cell-truncate" title="@l.Details">@(l.Details ?? "-")</td>
+                            <td class="text-muted cell-tabular">@(l.IpAddress ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

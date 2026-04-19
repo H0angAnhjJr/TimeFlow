@@ -1,0 +1,115 @@
+@using Microsoft.AspNetCore.Identity
+@using TimeFlow.Data
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool isActive(string ctrl, string? act = null) =>
+        currentController.Equals(ctrl, StringComparison.OrdinalIgnoreCase)
+        && (act == null || currentAction.Equals(act, StringComparison.OrdinalIgnoreCase));
+    var user = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
+    var fullName = user?.FullName ?? user?.UserName ?? "";
+    var initials = string.IsNullOrWhiteSpace(fullName) ? "?" :
+        string.Join("", fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(s => s[0])).ToUpper();
+    if (initials.Length > 2) initials = initials[^2..];
+    bool isAdmin = user != null && await UserManager.IsInRoleAsync(user, "Admin");
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6C3FF5" />
+    <title>@ViewData["Title"] · TimeFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body>
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Mở menu">☰</button>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span class="brand-mark">T</span>
+            <span>TimeFlow</span>
+        </div>
+        <a asp-controller="Dashboard" asp-action="Index" class="side-link @(isActive("Dashboard") ? "active" : "")">
+            <span class="ico">🏠</span><span>Trang chủ</span>
+        </a>
+        <a asp-controller="Attendance" asp-action="Index" class="side-link @(isActive("Attendance", "Index") ? "active" : "")">
+            <span class="ico">⏰</span><span>Chấm công</span>
+        </a>
+        <a asp-controller="Attendance" asp-action="History" class="side-link @(isActive("Attendance", "History") ? "active" : "")">
+            <span class="ico">📅</span><span>Lịch sử</span>
+        </a>
+        <a asp-controller="Leave" asp-action="Index" class="side-link @(isActive("Leave") ? "active" : "")">
+            <span class="ico">🌴</span><span>Nghỉ phép</span>
+        </a>
+        @if (isAdmin)
+        {
+            <div class="side-section">Quản trị</div>
+            <a asp-controller="Admin" asp-action="Index" class="side-link @(isActive("Admin", "Index") ? "active" : "")">
+                <span class="ico">📊</span><span>Dashboard</span>
+            </a>
+            <a asp-controller="Admin" asp-action="Employees" class="side-link @(isActive("Admin", "Employees") ? "active" : "")">
+                <span class="ico">👥</span><span>Nhân viên</span>
+            </a>
+            <a asp-controller="Admin" asp-action="Reports" class="side-link @(isActive("Admin", "Reports") ? "active" : "")">
+                <span class="ico">📈</span><span>Báo cáo</span>
+            </a>
+            <a asp-controller="Admin" asp-action="Payroll" class="side-link @(isActive("Admin", "Payroll") ? "active" : "")">
+                <span class="ico">💰</span><span>Bảng lương</span>
+            </a>
+            <a asp-controller="Admin" asp-action="Leaves" class="side-link @(isActive("Admin", "Leaves") ? "active" : "")">
+                <span class="ico">🌴</span><span>Duyệt nghỉ phép</span>
+            </a>
+            <a asp-controller="Admin" asp-action="AuditLogs" class="side-link @(isActive("Admin", "AuditLogs") ? "active" : "")">
+                <span class="ico">📝</span><span>Nhật ký</span>
+            </a>
+        }
+        <div class="side-spacer"></div>
+        <div class="sidebar-user">
+            <div class="avatar-sm">@initials</div>
+            <div class="meta">
+                <strong>@fullName</strong>
+                <small>@user?.Email</small>
+            </div>
+        </div>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="side-link side-link-btn">
+                <span class="ico">🚪</span><span>Đăng xuất</span>
+            </button>
+        </form>
+    </aside>
+    <main class="main-area">
+        @RenderBody()
+    </main>
+</div>
+<script>
+    (function () {
+        var toggle = document.getElementById('sidebarToggle');
+        var sidebar = document.getElementById('sidebar');
+        var backdrop = document.getElementById('sidebarBackdrop');
+        function close() {
+            sidebar.classList.remove('open');
+            document.body.classList.remove('sidebar-open');
+        }
+        function open() {
+            sidebar.classList.add('open');
+            document.body.classList.add('sidebar-open');
+        }
+        toggle?.addEventListener('click', function () {
+            sidebar.classList.contains('open') ? close() : open();
+        });
+        backdrop?.addEventListener('click', close);
+        sidebar?.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
+        window.addEventListener('resize', function () { if (window.innerWidth > 1024) close(); });
+    })();
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

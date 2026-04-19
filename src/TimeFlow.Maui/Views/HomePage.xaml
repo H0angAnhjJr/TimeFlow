@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TimeFlow.Maui.ViewModels"
+             x:Class="TimeFlow.Maui.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="Trang chủ"
+             BackgroundColor="{StaticResource BgSoft}">
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14">
+                <Label Text="{Binding Greeting}" Style="{StaticResource H1}" />
+                <Label Text="{Binding TodayDate}" Style="{StaticResource Muted}" />
+
+                <!-- Stat grid 2x2 -->
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource StatCard}" Background="{StaticResource BrandGradient}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Giờ vào hôm nay" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding CheckInTime}" Style="{StaticResource StatValue}" />
+                            <Label Text="{Binding StatusLabel}" Style="{StaticResource StatSub}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource StatCard}" Background="{StaticResource OrangeGradient}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Ngày công tháng" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding MonthDays}" Style="{StaticResource StatValue}" />
+                            <Label Text="ngày" Style="{StaticResource StatSub}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource StatCard}" Background="{StaticResource BlueGradient}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Giờ làm tháng" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding MonthHours, StringFormat='{0}h'}" Style="{StaticResource StatValue}" />
+                            <Label Text="tổng" Style="{StaticResource StatSub}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource StatCard}" Background="{StaticResource DarkGradient}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Đơn nghỉ chờ duyệt" Style="{StaticResource StatLabel}" />
+                            <Label Text="{Binding PendingLeaves}" Style="{StaticResource StatValue}" />
+                            <Label Text="đơn" Style="{StaticResource StatSub}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Recent attendance -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Chấm công 7 ngày gần nhất" Style="{StaticResource H2}" />
+                        <CollectionView ItemsSource="{Binding Recent}" SelectionMode="None">
+                            <CollectionView.EmptyView>
+                                <Label Text="Chưa có dữ liệu chấm công." Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HomeViewModel+HistoryRow">
+                                    <Grid Padding="0,8" ColumnDefinitions="60,*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                            <Label Text="{Binding Date}" FontAttributes="Bold" />
+                                            <Label Text="{Binding Shift}" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="{Binding StatusLabel}" FontSize="12" TextColor="{Binding StatusColor}" FontAttributes="Bold" />
+                                            <Label Text="{Binding Hours}" Style="{StaticResource Muted}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                            <Label Text="{Binding CheckIn, StringFormat='Vào: {0}'}" FontSize="12" />
+                                            <Label Text="{Binding CheckOut, StringFormat='Ra: {0}'}" FontSize="12" Style="{StaticResource Muted}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

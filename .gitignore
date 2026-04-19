@@ -1,0 +1,75 @@
+# ====== .NET ======
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ====== Build outputs ======
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+[Bb]uilds/
+artifacts/
+publish/
+PublishProfiles/
+
+# ====== MAUI / Xamarin ======
+*.binlog
+*.app
+*.apk
+*.aab
+*.ipa
+*.dSYM/
+
+# ====== NuGet ======
+*.nupkg
+*.snupkg
+.nuget/packages/
+project.lock.json
+project.fragment.lock.json
+
+# ====== Database ======
+*.db
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf
+*.sdf
+
+# ====== Logs ======
+logs/
+*.log
+
+# ====== OS ======
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ====== Secrets & local config ======
+appsettings.Local.json
+appsettings.Production.json
+secrets.json
+*.pfx
+*.key
+.env
+.env.local
+
+# ====== Misc ======
+node_modules/
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# ====== Backup / cũ ======
+DemoTimeFlow/

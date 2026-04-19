@@ -1,0 +1,154 @@
+@using TimeFlow.Core.DTOs
+@model IEnumerable<PayrollResult>
+@{
+    ViewData["Title"] = "Bảng lương";
+    int year = ViewBag.Year;
+    int month = ViewBag.Month;
+    string Vnd(decimal v) => v.ToString("N0") + " ₫";
+    var totalGross = Model.Sum(r => r.TotalSalary);
+    var totalLate = Model.Sum(r => r.LatePenalty);
+    var totalOt = Model.Sum(r => r.OvertimePay);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Bảng lương tháng @month/@year</h1>
+        <p>Tính tự động từ chấm công + đơn nghỉ đã duyệt</p>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="form-field">
+        <label>Tháng</label>
+        <select name="month">
+            @for (int m = 1; m <= 12; m++)
+            {
+                if (m == month)
+                {
+                    <option value="@m" selected>Tháng @m</option>
+                }
+                else
+                {
+                    <option value="@m">Tháng @m</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="form-field">
+        <label>Năm</label>
+        <select name="year">
+            @for (int y = DateTime.Now.Year - 2; y <= DateTime.Now.Year + 1; y++)
+            {
+                if (y == year)
+                {
+                    <option value="@y" selected>@y</option>
+                }
+                else
+                {
+                    <option value="@y">@y</option>
+                }
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">🔍 Xem</button>
+</form>
+
+<div class="stat-grid">
+    <div class="stat-card stat-purple">
+        <div class="label">Tổng lương phải trả</div>
+        <div class="value">@Vnd(totalGross)</div>
+        <div class="sub">@Model.Count() nhân viên</div>
+        <div class="ico-bg">💰</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="label">Tổng lương OT</div>
+        <div class="value">@Vnd(totalOt)</div>
+        <div class="sub">làm thêm giờ</div>
+        <div class="ico-bg">⏰</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="label">Tổng phạt đi muộn</div>
+        <div class="value">@Vnd(totalLate)</div>
+        <div class="sub">khấu trừ</div>
+        <div class="ico-bg">⚠</div>
+    </div>
+    <div class="stat-card stat-dark">
+        <div class="label">Ngày công chuẩn</div>
+        <div class="value">@(Model.FirstOrDefault()?.StandardWorkingDays ?? 0)</div>
+        <div class="sub">ngày trong tháng</div>
+        <div class="ico-bg">📅</div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Chi tiết bảng lương</h2>
+        <span class="badge badge-neutral">@Model.Count() bản ghi</span>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span class="emoji">💸</span>
+            <h3>Không có dữ liệu</h3>
+            <p>Chưa có nhân viên nào trong tháng này.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Họ tên</th>
+                        <th>Phòng ban</th>
+                        <th>Lương cơ bản</th>
+                        <th>Ngày công</th>
+                        <th>Giờ làm</th>
+                        <th>OT</th>
+                        <th>Phạt muộn</th>
+                        <th>Khấu trừ</th>
+                        <th>Tổng nhận</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td><strong>@r.EmployeeCode</strong></td>
+                            <td>@r.FullName</td>
+                            <td class="text-muted">@(r.Department ?? "-")</td>
+                            <td class="cell-tabular">@Vnd(r.BaseSalary)</td>
+                            <td class="cell-tabular">@r.WorkedDays / @r.StandardWorkingDays</td>
+                            <td class="cell-tabular">@r.WorkedHours.ToString("0.#")h</td>
+                            <td class="cell-tabular">
+                                @if (r.OvertimeHours > 0)
+                                {
+                                    <span class="badge badge-info">+@r.OvertimeHours.ToString("0.#")h</span>
+                                    <br />
+                                    <small class="text-muted">@Vnd(r.OvertimePay)</small>
+                                }
+                                else { <text>-</text> }
+                            </td>
+                            <td class="cell-tabular">
+                                @if (r.TotalLateMinutes > 0)
+                                {
+                                    <span class="badge badge-late">@r.TotalLateMinutes phút</span>
+                                    <br />
+                                    <small class="text-muted">-@Vnd(r.LatePenalty)</small>
+                                }
+                                else { <text>-</text> }
+                            </td>
+                            <td class="cell-tabular">@(r.LeaveDeduction > 0 ? "-" + Vnd(r.LeaveDeduction) : "-")</td>
+                            <td class="cell-tabular"><strong style="color: var(--purple-1)">@Vnd(r.TotalSalary)</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<p class="text-muted mt-20" style="font-size: 0.85rem;">
+    Quy ước: phạt đi muộn 2.000 ₫/phút · OT hệ số ×1.5 (sau 8h/ngày) · ngày công chuẩn = ngày làm việc trong tháng (T2-T6).
+</p>

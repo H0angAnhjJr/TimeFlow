@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TimeFlow.Maui.ViewModels"
+             x:Class="TimeFlow.Maui.Views.AttendancePage"
+             x:DataType="vm:AttendanceViewModel"
+             Title="Chấm công"
+             BackgroundColor="{StaticResource BgSoft}">
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14">
+                <Label Text="Chấm công" Style="{StaticResource H1}" />
+                <Label Text="Chọn ca và check-in / check-out trong ngày" Style="{StaticResource Muted}" />
+
+                <Border IsVisible="{Binding HasAlert}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="14,10" BackgroundColor="#F0FDF4">
+                    <Label Text="{Binding Alert}" TextColor="{Binding AlertColor}" FontSize="13" />
+                </Border>
+
+                <!-- Live clock card -->
+                <Border StrokeShape="RoundRectangle 28" StrokeThickness="0" Background="{StaticResource BrandGradient}" Padding="24,28">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
+                        <Label Text="{Binding TodayDate}" TextColor="White" Opacity="0.9" FontSize="13" HorizontalOptions="Center" />
+                        <Label Text="{Binding LiveClock}" TextColor="White" FontSize="50" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Text="{Binding SummaryLabel}" TextColor="White" Opacity="0.95" FontSize="13" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Shift list -->
+                <CollectionView ItemsSource="{Binding Shifts}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Hôm nay không có ca làm việc" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AttendanceViewModel+ShiftRow">
+                            <Border Style="{StaticResource Card}" Margin="0,4">
+                                <VerticalStackLayout Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+                                            <Label Text="{Binding Time}" Style="{StaticResource Muted}" FontSize="12" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding Status}" TextColor="{Binding StatusColor}" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" HorizontalTextAlignment="End" />
+                                    </Grid>
+                                    <Button Text="{Binding ButtonText}" IsVisible="{Binding ButtonVisible}"
+                                            BackgroundColor="{Binding ButtonColor}" TextColor="White"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AttendanceViewModel}}, Path=ShiftActionCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

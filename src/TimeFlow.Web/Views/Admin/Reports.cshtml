@@ -1,0 +1,215 @@
+@using TimeFlow.Core
+@using TimeFlow.Core.Entities
+@using TimeFlow.Core.Enums
+@model IEnumerable<Attendance>
+@{
+    ViewData["Title"] = "Báo cáo chấm công";
+    var from = (DateTime)ViewBag.From;
+    var to = (DateTime)ViewBag.To;
+    string FormatOrDash(DateTime? utc) => utc.HasValue ? VietnamTime.ToVn(utc.Value).ToString("HH:mm") : "-";
+    double totalHours = (double)ViewBag.TotalHours;
+    int totalRecords = (int)ViewBag.TotalRecords;
+    double avgHours = totalRecords > 0 ? totalHours / totalRecords : 0;
+    var chartLabels = (List<string>)ViewBag.ChartLabels;
+    var chartHours = (List<double>)ViewBag.ChartHours;
+    var chartLate = (List<int>)ViewBag.ChartLate;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Báo cáo chấm công</h1>
+        <p>Từ @from.ToString("dd/MM/yyyy") đến @to.ToString("dd/MM/yyyy")</p>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="form-field">
+        <label>Từ ngày</label>
+        <input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="form-field">
+        <label>Đến ngày</label>
+        <input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" />
+    </div>
+    <button type="submit" class="btn btn-primary">🔍 Lọc</button>
+    <a asp-action="ExportAttendance" asp-route-from="@from.ToString("yyyy-MM-dd")" asp-route-to="@to.ToString("yyyy-MM-dd")" class="btn btn-outline">📥 Xuất Excel</a>
+</form>
+
+<div class="stat-grid">
+    <div class="stat-card stat-purple">
+        <div class="label">Tổng bản ghi</div>
+        <div class="value">@totalRecords</div>
+        <div class="sub">dòng chấm công</div>
+        <div class="ico-bg">📊</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="label">Đi muộn</div>
+        <div class="value">@ViewBag.LateCount</div>
+        <div class="sub">lượt</div>
+        <div class="ico-bg">⚠</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="label">Tổng giờ</div>
+        <div class="value">@totalHours.ToString("0.#")h</div>
+        <div class="sub">giờ công</div>
+        <div class="ico-bg">⏱</div>
+    </div>
+    <div class="stat-card stat-dark">
+        <div class="label">Trung bình</div>
+        <div class="value">@avgHours.ToString("0.#")h</div>
+        <div class="sub">mỗi ngày công</div>
+        <div class="ico-bg">Ø</div>
+    </div>
+</div>
+
+<div class="chart-grid" style="grid-template-columns: 1.5fr 1fr;">
+    <div class="panel">
+        <h2>Tổng giờ làm theo ngày</h2>
+        <div class="chart-wrap">
+            <canvas id="hoursLine"></canvas>
+        </div>
+    </div>
+    <div class="panel">
+        <h2>Số lượt đi muộn</h2>
+        <div class="chart-wrap">
+            <canvas id="lateBar"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Chi tiết</h2>
+        <span class="badge badge-neutral">@totalRecords bản ghi</span>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span class="emoji">📭</span>
+            <h3>Không có dữ liệu</h3>
+            <p>Hãy thử mở rộng khoảng thời gian lọc.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Ngày</th>
+                        <th>Nhân viên</th>
+                        <th>Phòng ban</th>
+                        <th>Ca</th>
+                        <th>Vào</th>
+                        <th>Ra</th>
+                        <th>Giờ làm</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>@a.Date.ToString("dd/MM/yyyy")</td>
+                            <td><strong>@a.Employee.FullName</strong></td>
+                            <td class="text-muted">@(a.Employee.Department?.Name ?? "-")</td>
+                            <td>@(a.Shift?.Name ?? "-")</td>
+                            <td class="cell-tabular">@FormatOrDash(a.CheckInTime)</td>
+                            <td class="cell-tabular">@FormatOrDash(a.CheckOutTime)</td>
+                            <td class="cell-tabular">@(a.WorkedHours > 0 ? a.WorkedHours.ToString("0.#") + "h" : "-")</td>
+                            <td>
+                                @{
+                                    var (cls, label) = a.Status switch
+                                    {
+                                        AttendanceStatus.OnTime => ("badge-ok", "Đúng giờ"),
+                                        AttendanceStatus.Late => ("badge-late", "Đi muộn"),
+                                        AttendanceStatus.EarlyLeave => ("badge-late", "Về sớm"),
+                                        AttendanceStatus.OnLeave => ("badge-pending", "Nghỉ phép"),
+                                        AttendanceStatus.OutsideShift => ("badge-late", "Ngoài ca"),
+                                        _ => ("badge-absent", "Vắng mặt")
+                                    };
+                                }
+                                <span class="badge @cls">@label</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        Chart.defaults.font.family = "Inter, -apple-system, BlinkMacSystemFont, sans-serif";
+        Chart.defaults.color = '#6B7280';
+
+        const ctxHours = document.getElementById('hoursLine');
+        const gradH = ctxHours.getContext('2d').createLinearGradient(0, 0, 0, 280);
+        gradH.addColorStop(0, 'rgba(108, 63, 245, 0.3)');
+        gradH.addColorStop(1, 'rgba(108, 63, 245, 0)');
+
+        new Chart(ctxHours, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLabels)),
+                datasets: [{
+                    label: 'Giờ công',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartHours)),
+                    borderColor: '#6C3FF5',
+                    backgroundColor: gradH,
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 3,
+                    pointRadius: 2,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: '#6C3FF5'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0F172A',
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: { label: (ctx) => ctx.parsed.y + ' giờ' }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 12, font: { size: 11 } } },
+                    y: { beginAtZero: true, ticks: { font: { size: 11 } }, grid: { color: '#F1F5F9' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('lateBar'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLabels)),
+                datasets: [{
+                    label: 'Đi muộn',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLate)),
+                    backgroundColor: '#F97316',
+                    borderRadius: 6,
+                    maxBarThickness: 18
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: '#0F172A', padding: 10, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 12, font: { size: 11 } } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#F1F5F9' } }
+                }
+            }
+        });
+    </script>
+}

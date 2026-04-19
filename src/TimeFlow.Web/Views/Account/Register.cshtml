@@ -1,0 +1,62 @@
+@model TimeFlow.Web.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-layout">
+    <div class="auth-hero">
+        <div>
+            <a href="/" class="brand-link">
+                <span class="logo-mark">T</span>
+                <span>TimeFlow</span>
+            </a>
+        </div>
+        <div>
+            <h2>Bắt đầu<br>miễn phí<br>hôm nay.</h2>
+            <p>Không cần thẻ tín dụng. Cài đặt trong 30 giây.</p>
+        </div>
+        <div class="quote">© 2026 · Lương Việt Hoàng</div>
+    </div>
+    <div class="auth-form-wrap">
+        <div class="auth-form">
+            <h1>Tạo tài khoản</h1>
+            <p class="sub">Bắt đầu quản lý chấm công ngay bây giờ.</p>
+
+            <form asp-controller="Account" asp-action="Register" method="post">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+                }
+
+                <div class="form-field">
+                    <label asp-for="FullName"></label>
+                    <input asp-for="FullName" placeholder="Nguyễn Văn A" />
+                    <div asp-validation-for="FullName" class="field-errors"></div>
+                </div>
+
+                <div class="form-field">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" autocomplete="username" placeholder="you@example.com" />
+                    <div asp-validation-for="Email" class="field-errors"></div>
+                </div>
+
+                <div class="form-field">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" autocomplete="new-password" placeholder="••••••••" />
+                    <div asp-validation-for="Password" class="field-errors"></div>
+                </div>
+
+                <div class="form-field">
+                    <label asp-for="ConfirmPassword"></label>
+                    <input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="••••••••" />
+                    <div asp-validation-for="ConfirmPassword" class="field-errors"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Tạo tài khoản →</button>
+            </form>
+
+            <p class="form-hint">Đã có tài khoản? <a asp-controller="Account" asp-action="Login">Đăng nhập</a></p>
+        </div>
+    </div>
+</div>

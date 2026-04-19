@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TimeFlow.Maui.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <Color x:Key="PurplePrimary">#6C3FF5</Color>
+            <Color x:Key="PinkAccent">#EC4899</Color>
+            <Color x:Key="OrangeAccent">#F97316</Color>
+            <Color x:Key="OrangeAccent2">#FBBF24</Color>
+            <Color x:Key="BlueAccent">#3B82F6</Color>
+            <Color x:Key="BlueAccent2">#06B6D4</Color>
+            <Color x:Key="GreenAccent">#10B981</Color>
+            <Color x:Key="RedAccent">#EF4444</Color>
+            <Color x:Key="Ink">#0F172A</Color>
+            <Color x:Key="InkSoft">#1F2937</Color>
+            <Color x:Key="TextMuted">#6B7280</Color>
+            <Color x:Key="TextSubtle">#9CA3AF</Color>
+            <Color x:Key="BgSoft">#F9FAFB</Color>
+            <Color x:Key="BgSofter">#F3F4F6</Color>
+            <Color x:Key="Border">#E5E7EB</Color>
+            <Color x:Key="BorderSoft">#F1F5F9</Color>
+
+            <LinearGradientBrush x:Key="BrandGradient" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#6C3FF5" Offset="0.0" />
+                <GradientStop Color="#EC4899" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="OrangeGradient" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F97316" Offset="0.0" />
+                <GradientStop Color="#FBBF24" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="BlueGradient" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#3B82F6" Offset="0.0" />
+                <GradientStop Color="#06B6D4" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="DarkGradient" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0F172A" Offset="0.0" />
+                <GradientStop Color="#1F2937" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <Style TargetType="Button">
+                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="BackgroundColor" Value="{StaticResource PurplePrimary}" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="CornerRadius" Value="20" />
+                <Setter Property="Padding" Value="20,12" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+
+            <Style TargetType="Entry">
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="PlaceholderColor" Value="{StaticResource TextSubtle}" />
+            </Style>
+
+            <Style TargetType="Editor">
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+            </Style>
+
+            <Style TargetType="Picker">
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="TitleColor" Value="{StaticResource TextMuted}" />
+            </Style>
+
+            <Style TargetType="DatePicker">
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+            </Style>
+
+            <Style TargetType="Label">
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+            </Style>
+
+            <Style x:Key="H1" TargetType="Label">
+                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <Style x:Key="H2" TargetType="Label">
+                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <Style x:Key="Muted" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+
+            <Style x:Key="StatLabel" TargetType="Label">
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Opacity" Value="0.9" />
+            </Style>
+
+            <Style x:Key="StatValue" TargetType="Label">
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="FontSize" Value="30" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <Style x:Key="StatSub" TargetType="Label">
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Opacity" Value="0.85" />
+            </Style>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+                <Setter Property="Stroke" Value="{StaticResource Border}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <Style x:Key="StatCard" TargetType="Border">
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="HeightRequest" Value="110" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

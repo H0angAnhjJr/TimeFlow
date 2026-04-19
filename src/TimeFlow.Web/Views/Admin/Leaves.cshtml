@@ -1,0 +1,100 @@
+@using TimeFlow.Core.Entities
+@using TimeFlow.Core.Enums
+@model IEnumerable<LeaveRequest>
+@{
+    ViewData["Title"] = "Duyệt đơn nghỉ phép";
+    var pendingCount = Model.Count(r => r.Status == LeaveStatus.Pending);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Đơn nghỉ phép</h1>
+        <p>Xem xét và phê duyệt đơn nghỉ của nhân viên</p>
+    </div>
+    <div class="page-head-actions">
+        <span class="badge badge-pending">@pendingCount đơn chờ duyệt</span>
+    </div>
+</div>
+
+<div class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span class="emoji">🎉</span>
+            <h3>Không có đơn nào</h3>
+            <p>Tất cả đơn đã được xử lý hoặc chưa có đơn nào được gửi.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nhân viên</th>
+                        <th>Loại</th>
+                        <th>Từ</th>
+                        <th>Đến</th>
+                        <th>Lý do</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td><strong>@r.Employee.FullName</strong></td>
+                            <td>@(r.Type switch {
+                                LeaveType.Annual => "Phép năm",
+                                LeaveType.Sick => "Nghỉ ốm",
+                                LeaveType.Unpaid => "Không lương",
+                                LeaveType.Maternity => "Thai sản",
+                                _ => "Khác"
+                            })</td>
+                            <td>@r.StartDate.ToString("dd/MM/yyyy")</td>
+                            <td>@r.EndDate.ToString("dd/MM/yyyy")</td>
+                            <td class="cell-truncate" title="@r.Reason">@r.Reason</td>
+                            <td>
+                                @{
+                                    var (cls, label) = r.Status switch
+                                    {
+                                        LeaveStatus.Approved => ("badge-ok", "Đã duyệt"),
+                                        LeaveStatus.Rejected => ("badge-absent", "Từ chối"),
+                                        _ => ("badge-pending", "Chờ duyệt")
+                                    };
+                                }
+                                <span class="badge @cls">@label</span>
+                            </td>
+                            <td>
+                                @if (r.Status == LeaveStatus.Pending)
+                                {
+                                    <form asp-action="ApproveLeave" method="post" class="action-buttons" onsubmit="return confirmLeave(this);">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" name="approve" value="true" class="btn btn-primary btn-xs" data-confirm="Duyệt đơn này?">Duyệt</button>
+                                        <button type="submit" name="approve" value="false" class="btn btn-outline btn-xs" data-confirm="Từ chối đơn này?">Từ chối</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size: 0.85rem;">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function confirmLeave(form) {
+            const btn = document.activeElement;
+            const msg = btn?.dataset?.confirm || 'Xác nhận?';
+            return confirm(msg);
+        }
+    </script>
+}

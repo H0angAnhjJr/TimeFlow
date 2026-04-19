@@ -1,0 +1,170 @@
+@using TimeFlow.Core
+@using TimeFlow.Core.Entities
+@using TimeFlow.Core.Enums
+@{
+    ViewData["Title"] = "Lịch sử chấm công";
+    var history = (List<Attendance>)ViewBag.History;
+    var totalHours = history.Sum(a => a.WorkedHours);
+    var onTimeDays = history.Count(a => a.Status == AttendanceStatus.OnTime);
+    var lateDays = history.Count(a => a.Status == AttendanceStatus.Late);
+    string FormatOrDash(DateTime? utc) => utc.HasValue ? VietnamTime.ToVn(utc.Value).ToString("HH:mm") : "-";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Lịch sử chấm công</h1>
+        <p>Xem lại 60 ngày gần nhất</p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card stat-purple">
+        <div class="label">Tổng ngày công</div>
+        <div class="value">@history.Count</div>
+        <div class="sub">ngày</div>
+        <div class="ico-bg">📅</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="label">Tổng giờ làm</div>
+        <div class="value">@totalHours.ToString("0.#")h</div>
+        <div class="sub">giờ công</div>
+        <div class="ico-bg">⏱</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="label">Ngày đúng giờ</div>
+        <div class="value">@onTimeDays</div>
+        <div class="sub">ngày</div>
+        <div class="ico-bg">✓</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="label">Ngày đi muộn</div>
+        <div class="value">@lateDays</div>
+        <div class="sub">ngày</div>
+        <div class="ico-bg">⚠</div>
+    </div>
+</div>
+
+<div class="panel mb-20">
+    <h2>Giờ làm 30 ngày gần nhất</h2>
+    <div class="chart-wrap chart-wrap-sm">
+        <canvas id="historyChart"></canvas>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Chi tiết</h2>
+        <span class="badge badge-neutral">@history.Count bản ghi</span>
+    </div>
+    @if (history.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="emoji">📋</span>
+            <h3>Chưa có dữ liệu</h3>
+            <p>Lịch sử chấm công sẽ hiển thị khi bạn bắt đầu ghi nhận.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Ngày</th>
+                        <th>Thứ</th>
+                        <th>Ca</th>
+                        <th>Giờ vào</th>
+                        <th>Giờ ra</th>
+                        <th>Tổng giờ</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in history)
+                    {
+                        <tr>
+                            <td>@a.Date.ToString("dd/MM/yyyy")</td>
+                            <td class="text-muted">@a.Date.ToString("dddd", new System.Globalization.CultureInfo("vi-VN"))</td>
+                            <td>@(a.Shift?.Name ?? "-")</td>
+                            <td class="cell-tabular">@FormatOrDash(a.CheckInTime)</td>
+                            <td class="cell-tabular">@FormatOrDash(a.CheckOutTime)</td>
+                            <td class="cell-tabular">@(a.WorkedHours > 0 ? a.WorkedHours.ToString("0.##") + "h" : "-")</td>
+                            <td>
+                                @{
+                                    var (cls, label) = a.Status switch
+                                    {
+                                        AttendanceStatus.OnTime => ("badge-ok", "Đúng giờ"),
+                                        AttendanceStatus.Late => ("badge-late", "Đi muộn"),
+                                        AttendanceStatus.EarlyLeave => ("badge-late", "Về sớm"),
+                                        AttendanceStatus.OnLeave => ("badge-pending", "Nghỉ phép"),
+                                        AttendanceStatus.OutsideShift => ("badge-late", "Ngoài ca"),
+                                        _ => ("badge-absent", "Vắng mặt")
+                                    };
+                                }
+                                <span class="badge @cls">@label</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        Chart.defaults.font.family = "Inter, -apple-system, BlinkMacSystemFont, sans-serif";
+        Chart.defaults.color = '#6B7280';
+
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Enumerable.Range(0, 30).Select(i => VietnamTime.Today.AddDays(-29 + i).ToString("dd/MM")).ToArray()));
+        const data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Enumerable.Range(0, 30).Select(i =>
+            {
+                var d = VietnamTime.Today.AddDays(-29 + i);
+                return Math.Round(history.Where(h => h.Date == d).Sum(h => h.WorkedHours), 1);
+            }).ToArray()));
+
+        const ctx = document.getElementById('historyChart').getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 220);
+        grad.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
+        grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Giờ làm',
+                    data: data,
+                    borderColor: '#3B82F6',
+                    backgroundColor: grad,
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 3,
+                    pointRadius: 2,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: '#3B82F6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0F172A',
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: { label: (ctx) => ctx.parsed.y + 'h' }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 10, font: { size: 11 } } },
+                    y: { beginAtZero: true, ticks: { font: { size: 11 } }, grid: { color: '#F1F5F9' } }
+                }
+            }
+        });
+    </script>
+}

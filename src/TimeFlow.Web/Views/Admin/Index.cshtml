@@ -1,0 +1,300 @@
+@using TimeFlow.Core
+@using TimeFlow.Core.DTOs
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var stats = (DashboardStats)ViewBag.Stats;
+    int presentPct = stats.TotalEmployees > 0 ? stats.PresentToday * 100 / stats.TotalEmployees : 0;
+    var chartLabels = (List<string>)ViewBag.ChartLabels;
+    var chartOnTime = (List<int>)ViewBag.ChartOnTime;
+    var chartLate = (List<int>)ViewBag.ChartLate;
+    var chartAbsent = (List<int>)ViewBag.ChartAbsent;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard quản trị</h1>
+        <p>Tổng quan nhân sự và tình hình chấm công hôm nay · <span class="live-dot" id="liveStatus">Live</span></p>
+    </div>
+    <div class="page-head-actions">
+        <a asp-action="Reports" class="btn btn-outline">📊 Xem báo cáo</a>
+    </div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="stat-grid">
+    <div class="stat-card stat-purple">
+        <div class="label">Tổng nhân viên</div>
+        <div class="value">@stats.TotalEmployees</div>
+        <div class="sub">đang hoạt động</div>
+        <div class="ico-bg">👥</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="label">Có mặt hôm nay</div>
+        <div class="value" id="statPresent" data-total="@stats.TotalEmployees">@stats.PresentToday</div>
+        <div class="sub"><span id="statPresentPct">@presentPct</span>% nhân sự</div>
+        <div class="ico-bg">✓</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="label">Đi muộn</div>
+        <div class="value" id="statLate">@stats.LateToday</div>
+        <div class="sub">người hôm nay</div>
+        <div class="ico-bg">⚠</div>
+    </div>
+    <div class="stat-card stat-dark">
+        <div class="label">Đơn nghỉ chờ duyệt</div>
+        <div class="value">@stats.PendingLeaves</div>
+        <div class="sub">cần xử lý</div>
+        <div class="ico-bg">🌴</div>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="panel">
+        <h2>Trạng thái hôm nay</h2>
+        <div class="chart-wrap chart-wrap-sm">
+            <canvas id="statusPie"></canvas>
+        </div>
+        <div class="chart-legend">
+            <span><span class="dot" style="background:#10B981"></span>Đúng giờ</span>
+            <span><span class="dot" style="background:#F97316"></span>Đi muộn</span>
+            <span><span class="dot" style="background:#EF4444"></span>Vắng mặt</span>
+        </div>
+    </div>
+    <div class="panel">
+        <h2>Chấm công 7 ngày gần nhất</h2>
+        <div class="chart-wrap">
+            <canvas id="weeklyLine"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <h2>Chấm công gần nhất hôm nay</h2>
+        <div id="recentCheckInsList">
+            @if (stats.RecentCheckIns.Count == 0)
+            {
+                <div class="empty-state" id="recentEmpty">
+                    <span class="emoji">☕</span>
+                    <h3>Chưa có ai chấm công hôm nay</h3>
+                    <p>Dữ liệu sẽ cập nhật khi nhân viên check-in.</p>
+                </div>
+            }
+            else
+            {
+                foreach (var r in stats.RecentCheckIns)
+                {
+                    <div class="row-item">
+                        <div class="avatar-sm">@(r.FullName.Length >= 2 ? r.FullName[..2].ToUpper() : r.FullName.ToUpper())</div>
+                        <div>
+                            <div class="name">@r.FullName</div>
+                            <div class="dept">@(r.Department ?? "-")</div>
+                        </div>
+                        <div class="time">
+                            <strong>@(r.CheckInTime.HasValue ? VietnamTime.ToVn(r.CheckInTime.Value).ToString("HH:mm") : "-")</strong>
+                            <small>
+                                <span class="badge @(r.Status == "Đi muộn" ? "badge-late" : "badge-ok")">@r.Status</span>
+                            </small>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <div>
+        <div class="panel">
+            <h2>Thao tác nhanh</h2>
+            <div class="stack-sm">
+                <a asp-action="Employees" class="btn btn-outline btn-start">👥 Quản lý nhân viên</a>
+                <a asp-action="Leaves" class="btn btn-outline btn-start">🌴 Xét duyệt đơn nghỉ phép</a>
+                <a asp-action="Reports" class="btn btn-outline btn-start">📊 Báo cáo chấm công</a>
+                <a asp-action="AuditLogs" class="btn btn-outline btn-start">📝 Nhật ký hệ thống</a>
+            </div>
+        </div>
+
+        <div class="panel mt-20">
+            <h2>Tóm tắt nhanh</h2>
+            <div class="info-list">
+                <div class="info-row"><span class="key">Tỷ lệ có mặt</span><span class="val">@presentPct%</span></div>
+                <div class="info-row"><span class="key">Vắng mặt</span><span class="val">@stats.AbsentToday người</span></div>
+                <div class="info-row"><span class="key">Đi muộn</span><span class="val">@stats.LateToday người</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        Chart.defaults.font.family = "Inter, -apple-system, BlinkMacSystemFont, sans-serif";
+        Chart.defaults.color = '#6B7280';
+
+        new Chart(document.getElementById('statusPie'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Đúng giờ', 'Đi muộn', 'Vắng mặt'],
+                datasets: [{
+                    data: [@(stats.PresentToday - stats.LateToday), @stats.LateToday, @stats.AbsentToday],
+                    backgroundColor: ['#10B981', '#F97316', '#EF4444'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: '#0F172A', padding: 10, cornerRadius: 8 }
+                }
+            }
+        });
+
+        const ctxLine = document.getElementById('weeklyLine');
+        const gradPurple = ctxLine.getContext('2d').createLinearGradient(0, 0, 0, 280);
+        gradPurple.addColorStop(0, 'rgba(108, 63, 245, 0.35)');
+        gradPurple.addColorStop(1, 'rgba(108, 63, 245, 0)');
+
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLabels)),
+                datasets: [
+                    {
+                        label: 'Đúng giờ',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartOnTime)),
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16,185,129,0.12)',
+                        tension: 0.35,
+                        borderWidth: 3,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#10B981'
+                    },
+                    {
+                        label: 'Đi muộn',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLate)),
+                        borderColor: '#F97316',
+                        backgroundColor: 'rgba(249,115,22,0.12)',
+                        tension: 0.35,
+                        borderWidth: 3,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#F97316'
+                    },
+                    {
+                        label: 'Vắng',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartAbsent)),
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239,68,68,0.08)',
+                        tension: 0.35,
+                        borderWidth: 3,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#EF4444'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, padding: 16, font: { size: 12 } }
+                    },
+                    tooltip: { backgroundColor: '#0F172A', padding: 10, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#F1F5F9' } }
+                }
+            }
+        });
+
+        // ============ Real-time SignalR ============
+        const liveStatus = document.getElementById('liveStatus');
+        const toastWrap = document.getElementById('toastWrap');
+        const recentList = document.getElementById('recentCheckInsList');
+        const statPresent = document.getElementById('statPresent');
+        const statLate = document.getElementById('statLate');
+        const statPresentPct = document.getElementById('statPresentPct');
+
+        function setLive(on) {
+            liveStatus.textContent = on ? 'Live' : 'Mất kết nối';
+            liveStatus.style.color = on ? '' : 'var(--text-muted)';
+            liveStatus.style.filter = on ? '' : 'grayscale(1)';
+        }
+
+        function escapeHtml(s) {
+            return (s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+
+        function showToast(evt) {
+            const toast = document.createElement('div');
+            const cls = evt.type === 'checkout' ? 'toast-out' : (evt.isLate ? 'toast-late' : '');
+            toast.className = 'toast ' + cls;
+            const emoji = evt.type === 'checkout' ? '🚪' : (evt.isLate ? '⚠️' : '✓');
+            const action = evt.type === 'checkout' ? 'chấm công ra' : 'chấm công vào';
+            toast.innerHTML = `
+                <div style="font-size:1.4rem">${emoji}</div>
+                <div style="flex:1">
+                    <strong>${escapeHtml(evt.fullName)}</strong>
+                    <small>${action} · ${escapeHtml(evt.time)} · ${escapeHtml(evt.status)}</small>
+                </div>`;
+            toastWrap.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('leaving');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function prependRecent(evt) {
+            if (evt.type !== 'checkin') return;
+            document.getElementById('recentEmpty')?.remove();
+            const row = document.createElement('div');
+            row.className = 'row-item just-added';
+            const badgeCls = evt.isLate ? 'badge-late' : 'badge-ok';
+            row.innerHTML = `
+                <div class="avatar-sm">${escapeHtml(evt.initials)}</div>
+                <div>
+                    <div class="name">${escapeHtml(evt.fullName)}</div>
+                    <div class="dept">${escapeHtml(evt.department ?? '-')}</div>
+                </div>
+                <div class="time">
+                    <strong>${escapeHtml(evt.time)}</strong>
+                    <small><span class="badge ${badgeCls}">${escapeHtml(evt.status)}</span></small>
+                </div>`;
+            recentList.prepend(row);
+            while (recentList.querySelectorAll('.row-item').length > 6) {
+                recentList.querySelector('.row-item:last-child')?.remove();
+            }
+        }
+
+        function bumpStats(evt) {
+            if (evt.type !== 'checkin') return;
+            const present = parseInt(statPresent.textContent) + 1;
+            statPresent.textContent = present;
+            const total = parseInt(statPresent.dataset.total) || 0;
+            statPresentPct.textContent = total > 0 ? Math.round(present * 100 / total) : 0;
+            if (evt.isLate) {
+                statLate.textContent = parseInt(statLate.textContent) + 1;
+            }
+        }
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl('/hubs/attendance')
+            .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
+            .build();
+
+        connection.on('attendanceChanged', (evt) => {
+            showToast(evt);
+            prependRecent(evt);
+            bumpStats(evt);
+        });
+        connection.onreconnecting(() => setLive(false));
+        connection.onreconnected(() => setLive(true));
+        connection.onclose(() => setLive(false));
+        connection.start().then(() => setLive(true)).catch(err => { console.error(err); setLive(false); });
+    </script>
+}

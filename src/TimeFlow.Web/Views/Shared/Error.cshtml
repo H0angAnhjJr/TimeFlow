@@ -1,0 +1,27 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Lỗi";
+    Layout = "_AuthLayout";
+    var code = ViewData["StatusCode"] as int?;
+    var (icon, title, desc) = code switch
+    {
+        404 => ("🔍", "Không tìm thấy trang", "Trang bạn yêu cầu không tồn tại hoặc đã bị xoá."),
+        403 => ("🚫", "Truy cập bị từ chối", "Bạn không có quyền xem trang này."),
+        429 => ("🛑", "Quá nhiều yêu cầu", "Vui lòng thử lại sau ít phút."),
+        500 => ("⚠️", "Lỗi máy chủ", "Chúng tôi đang khắc phục sự cố. Vui lòng thử lại sau."),
+        _ => ("⚠️", "Đã xảy ra lỗi", "Chúng tôi đang khắc phục sự cố. Vui lòng thử lại sau.")
+    };
+}
+
+<div class="error-page">
+    <div>
+        <div class="emoji">@icon</div>
+        <h1>@title</h1>
+        <p>@desc</p>
+        @if (Model?.ShowRequestId == true)
+        {
+            <p class="req-id">Mã yêu cầu: <code>@Model.RequestId</code></p>
+        }
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">← Về trang chủ</a>
+    </div>
+</div>

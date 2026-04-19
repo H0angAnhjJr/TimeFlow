@@ -1,0 +1,71 @@
+@model IEnumerable<TimeFlow.Core.Entities.Employee>
+@{
+    ViewData["Title"] = "Quản lý nhân viên";
+    var activeCount = Model.Count(e => e.IsActive);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Nhân viên</h1>
+        <p>Danh sách toàn bộ nhân viên trong hệ thống</p>
+    </div>
+    <div class="page-head-actions">
+        <a asp-action="ExportEmployees" class="btn btn-outline">📥 Xuất Excel</a>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Danh sách</h2>
+        <span class="badge badge-neutral">@activeCount đang làm / @Model.Count() tổng</span>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span class="emoji">👥</span>
+            <h3>Chưa có nhân viên</h3>
+            <p>Hãy thêm nhân viên đầu tiên vào hệ thống.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã NV</th>
+                        <th>Họ tên</th>
+                        <th>Chức vụ</th>
+                        <th>Phòng ban</th>
+                        <th>Ca làm việc</th>
+                        <th>Ngày vào</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td><strong>@e.EmployeeCode</strong></td>
+                            <td>@e.FullName</td>
+                            <td class="text-muted">@(e.Position ?? "-")</td>
+                            <td>@(e.Department?.Name ?? "-")</td>
+                            <td>@(e.Shift?.Name ?? "-")</td>
+                            <td class="cell-tabular">@e.HireDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (e.IsActive)
+                                {
+                                    <span class="badge badge-ok">Đang làm</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-absent">Đã nghỉ</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

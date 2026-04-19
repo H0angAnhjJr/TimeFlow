@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TimeFlow.Maui.ViewModels"
+             x:Class="TimeFlow.Maui.Views.LeavePage"
+             x:DataType="vm:LeaveViewModel"
+             Title="Nghỉ phép"
+             BackgroundColor="{StaticResource BgSoft}">
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14">
+                <Label Text="Nghỉ phép" Style="{StaticResource H1}" />
+                <Label Text="Tạo đơn xin nghỉ và theo dõi trạng thái" Style="{StaticResource Muted}" />
+
+                <Border IsVisible="{Binding HasAlert}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="14,10"
+                        BackgroundColor="#F0FDF4">
+                    <Label Text="{Binding Alert}" TextColor="{Binding AlertColor}" FontSize="13" />
+                </Border>
+
+                <!-- Create form -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Tạo đơn mới" Style="{StaticResource H2}" />
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Loại nghỉ" Style="{StaticResource Muted}" />
+                            <Border BackgroundColor="{StaticResource BgSoft}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="12,2">
+                                <Picker ItemsSource="{Binding Types}" SelectedIndex="{Binding SelectedTypeIndex}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="Từ ngày" Style="{StaticResource Muted}" />
+                                <Border BackgroundColor="{StaticResource BgSoft}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="10,2">
+                                    <DatePicker Date="{Binding StartDate}" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Đến ngày" Style="{StaticResource Muted}" />
+                                <Border BackgroundColor="{StaticResource BgSoft}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="10,2">
+                                    <DatePicker Date="{Binding EndDate}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Lý do" Style="{StaticResource Muted}" />
+                            <Border BackgroundColor="{StaticResource BgSoft}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="12,4">
+                                <Editor Text="{Binding Reason}" Placeholder="Lý do xin nghỉ..." HeightRequest="80" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Button Text="Gửi đơn" Command="{Binding SubmitCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- History list -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Lịch sử đơn" Style="{StaticResource H2}" />
+                        <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                            <CollectionView.EmptyView>
+                                <VerticalStackLayout HorizontalOptions="Center" Padding="0,30">
+                                    <Label Text="🌴" FontSize="36" HorizontalOptions="Center" />
+                                    <Label Text="Chưa có đơn nào" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LeaveViewModel+LeaveRow">
+                                    <Border Margin="0,4" BackgroundColor="{StaticResource BgSoft}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="14,12">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Text="{Binding TypeLabel}" FontAttributes="Bold" />
+                                                <Border Grid.Column="1" StrokeShape="RoundRectangle 999" StrokeThickness="0" Padding="8,2"
+                                                        BackgroundColor="{Binding StatusColor}">
+                                                    <Label Text="{Binding StatusLabel}" TextColor="White" FontSize="11" FontAttributes="Bold" />
+                                                </Border>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Text="{Binding Range}" FontSize="13" />
+                                                <Label Grid.Column="1" Text="{Binding Days, StringFormat='{0} ngày'}" Style="{StaticResource Muted}" />
+                                            </Grid>
+                                            <Label Text="{Binding Reason}" Style="{StaticResource Muted}" FontSize="12" />
+                                            <Label Text="{Binding CreatedAt, StringFormat='Tạo: {0}'}" FontSize="11" TextColor="{StaticResource TextSubtle}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

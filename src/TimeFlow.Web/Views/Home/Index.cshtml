@@ -1,0 +1,191 @@
+@{
+    ViewData["Title"] = "Chấm công thông minh cho doanh nghiệp hiện đại";
+    Layout = "_LandingLayout";
+    var isSignedIn = (bool)(ViewData["IsSignedIn"] ?? false);
+}
+
+<nav class="nav">
+    <div class="nav-inner">
+        <a asp-controller="Home" asp-action="Index" class="logo">
+            <span class="logo-mark">T</span>
+            <span>TimeFlow</span>
+        </a>
+        <div class="nav-links">
+            <a href="#features">Tính năng</a>
+            <a href="#how">Cách dùng</a>
+            <a href="#about">Về tôi</a>
+        </div>
+        @if (isSignedIn)
+        {
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-sm">Vào ứng dụng</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm">Đăng nhập</a>
+        }
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-grid">
+        <div class="hero-left">
+            <div class="pill">✨ Phiên bản mới 2026</div>
+            <h1 class="hero-title">
+                Chấm công<br>
+                <span class="gradient-text">thông minh hơn</span><br>
+                mỗi ngày.
+            </h1>
+            <p class="hero-sub">
+                Theo dõi giờ làm, quản lý ca kíp và tự động hoá bảng lương cho doanh nghiệp của bạn – tất cả chỉ trong một ứng dụng.
+            </p>
+            <div class="hero-actions">
+                @if (isSignedIn)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Mở Dashboard</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Dùng thử miễn phí</a>
+                }
+                <a href="#features" class="btn btn-ghost">Xem tính năng →</a>
+            </div>
+            <div class="hero-meta">
+                <div><strong>500+</strong><span>Doanh nghiệp</span></div>
+                <div><strong>50K+</strong><span>Nhân viên</span></div>
+                <div><strong>4.9/5</strong><span>Đánh giá</span></div>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="phone-mock">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                    <div class="phone-status">
+                        <span>9:41</span>
+                        <span class="dots">●●●</span>
+                    </div>
+                    <div class="phone-card">
+                        <div class="phone-card-label">Giờ vào hôm nay</div>
+                        <div class="phone-card-time">08:02</div>
+                        <div class="phone-card-bar"><div></div></div>
+                        <div class="phone-card-foot">Đúng giờ · Văn phòng HCM</div>
+                    </div>
+                    <button class="phone-btn">Chấm công ra</button>
+                    <div class="phone-list">
+                        <div class="phone-row"><span class="dot dot-ok"></span>Nguyễn An · 08:00</div>
+                        <div class="phone-row"><span class="dot dot-ok"></span>Trần Bình · 08:05</div>
+                        <div class="phone-row"><span class="dot dot-late"></span>Lê Chi · 09:12</div>
+                    </div>
+                </div>
+            </div>
+            <div class="float-card float-card-1">
+                <div class="float-days">128</div>
+                <div class="float-text">Ngày không trễ</div>
+            </div>
+            <div class="float-card float-card-2">
+                <div class="float-days">36h</div>
+                <div class="float-text">Tiết kiệm/tháng</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="features">
+    <div class="section-head">
+        <div class="pill">Tính năng nổi bật</div>
+        <h2>Mọi thứ bạn cần<br>để quản lý nhân sự.</h2>
+        <p>Bộ công cụ đầy đủ giúp doanh nghiệp của bạn vận hành trơn tru hơn mỗi ngày.</p>
+    </div>
+    <div class="feature-grid">
+        <div class="card card-purple card-wide">
+            <div class="card-icon">📍</div>
+            <h3>Chấm công tự động</h3>
+            <p>Xác thực qua GPS, WiFi hoặc QR Code. Chính xác tuyệt đối, không thể gian lận.</p>
+            <div class="card-visual card-visual-map"></div>
+        </div>
+        <div class="card card-orange">
+            <div class="card-icon">📊</div>
+            <h3>Báo cáo thời gian thực</h3>
+            <p>Nắm bắt số liệu nhân sự ngay lập tức.</p>
+        </div>
+        <div class="card card-blue">
+            <div class="card-icon">⏰</div>
+            <h3>Quản lý ca linh hoạt</h3>
+            <p>Thiết lập ca cố định hoặc ca xoay.</p>
+        </div>
+        <div class="card card-dark">
+            <div class="card-icon">🔔</div>
+            <h3>Thông báo tự động</h3>
+            <p>Nhắc nhở, cảnh báo đi muộn.</p>
+        </div>
+        <div class="card card-green card-wide">
+            <div class="card-icon">💰</div>
+            <h3>Tích hợp bảng lương</h3>
+            <p>Tự động tính lương theo công, trừ phạt đi muộn, cộng thưởng OT. Xuất Excel một click.</p>
+            <div class="card-visual card-visual-chart"></div>
+        </div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat"><strong>500+</strong><span>Doanh nghiệp tin dùng</span></div>
+    <div class="stat"><strong>50.000+</strong><span>Nhân viên chấm công mỗi ngày</span></div>
+    <div class="stat"><strong>99.9%</strong><span>Thời gian hoạt động</span></div>
+    <div class="stat"><strong>36h</strong><span>Tiết kiệm mỗi tháng</span></div>
+</section>
+
+<section class="how" id="how">
+    <div class="section-head">
+        <div class="pill">Cách hoạt động</div>
+        <h2>Bắt đầu trong<br>3 bước đơn giản.</h2>
+    </div>
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">01</div>
+            <h3>Đăng ký tài khoản</h3>
+            <p>Tạo workspace cho doanh nghiệp trong vòng 30 giây.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">02</div>
+            <h3>Thêm nhân viên</h3>
+            <p>Mời nhân viên qua email hoặc nhập danh sách từ Excel.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">03</div>
+            <h3>Chấm công ngay</h3>
+            <p>Nhân viên bắt đầu chấm công qua app. Bạn theo dõi từ dashboard.</p>
+        </div>
+    </div>
+</section>
+
+<section class="cta" id="cta">
+    <div class="cta-box">
+        <h2>Sẵn sàng chấm công<br>thông minh hơn?</h2>
+        <p>Dùng thử miễn phí 14 ngày. Không cần thẻ tín dụng.</p>
+        @if (isSignedIn)
+        {
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-light">Mở Dashboard →</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-light">Bắt đầu ngay →</a>
+        }
+    </div>
+</section>
+
+<section class="about" id="about">
+    <div class="about-inner">
+        <div class="avatar">LVH</div>
+        <h3>Về tôi</h3>
+        <p>
+            Tôi là <strong>Lương Việt Hoàng</strong>, người sáng lập TimeFlow. Tôi xây dựng sản phẩm này với mong muốn giúp các doanh nghiệp Việt Nam tiết kiệm thời gian và vận hành nhân sự hiệu quả hơn.
+        </p>
+        <a href="mailto:hoangvanhiep399@gmail.com" class="btn btn-dark">Kết nối với tôi</a>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <span>© 2026 TimeFlow · Lương Việt Hoàng</span>
+        <span>Liên hệ: hello@@timeflow.vn</span>
+    </div>
+</footer>

@@ -1,0 +1,190 @@
+@using TimeFlow.Core
+@using TimeFlow.Core.Entities
+@using TimeFlow.Core.Enums
+@{
+    ViewData["Title"] = "Trang chủ";
+    var employee = (Employee)ViewBag.Employee;
+    var todayList = (List<Attendance>)ViewBag.TodayList;
+    var availableShifts = (List<Shift>)ViewBag.AvailableShifts;
+    var history = (List<Attendance>)ViewBag.History;
+    int monthDays = ViewBag.MonthWorkedDays;
+    double monthHours = ViewBag.MonthWorkedHours;
+    int pendingLeaves = ViewBag.PendingLeaves;
+
+    string FormatTime(DateTime? utc) => utc.HasValue ? VietnamTime.ToVn(utc.Value).ToString("HH:mm") : "--:--";
+    string FormatOrDash(DateTime? utc) => utc.HasValue ? VietnamTime.ToVn(utc.Value).ToString("HH:mm") : "-";
+
+    var firstCheckIn = todayList.OrderBy(a => a.CheckInTime).FirstOrDefault(a => a.CheckInTime != null);
+    var totalWorkedToday = todayList.Sum(a => a.WorkedHours);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Xin chào, @employee.FullName 👋</h1>
+        <p>@VietnamTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("vi-VN"))</p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card stat-purple">
+        <div class="label">Giờ vào sớm nhất hôm nay</div>
+        <div class="value">@FormatTime(firstCheckIn?.CheckInTime)</div>
+        <div class="sub">@(todayList.Count == 0 ? "Chưa chấm công" : $"{todayList.Count} ca trong ngày")</div>
+        <div class="ico-bg">⏰</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="label">Ngày công tháng này</div>
+        <div class="value">@monthDays</div>
+        <div class="sub">ngày đã làm</div>
+        <div class="ico-bg">📅</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="label">Giờ làm tháng này</div>
+        <div class="value">@monthHours.ToString("0.#")h</div>
+        <div class="sub">tổng số giờ</div>
+        <div class="ico-bg">⏱</div>
+    </div>
+    <div class="stat-card stat-dark">
+        <div class="label">Đơn nghỉ chờ duyệt</div>
+        <div class="value">@pendingLeaves</div>
+        <div class="sub">đơn</div>
+        <div class="ico-bg">🌴</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <h2>Lịch sử chấm công · 7 ngày gần nhất</h2>
+        @if (history.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="emoji">📭</span>
+                <h3>Chưa có dữ liệu chấm công</h3>
+                <p>Lịch sử chấm công của bạn sẽ hiện ở đây.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Ca</th>
+                            <th>Giờ vào</th>
+                            <th>Giờ ra</th>
+                            <th>Tổng giờ</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in history)
+                        {
+                            <tr>
+                                <td>@a.Date.ToString("dd/MM/yyyy")</td>
+                                <td>@(a.Shift?.Name ?? "-")</td>
+                                <td class="cell-tabular">@FormatOrDash(a.CheckInTime)</td>
+                                <td class="cell-tabular">@FormatOrDash(a.CheckOutTime)</td>
+                                <td class="cell-tabular">@(a.WorkedHours > 0 ? a.WorkedHours.ToString("0.#") + "h" : "-")</td>
+                                <td>
+                                    @{
+                                        var (cls, label) = a.Status switch
+                                        {
+                                            AttendanceStatus.OnTime => ("badge-ok", "Đúng giờ"),
+                                            AttendanceStatus.Late => ("badge-late", "Đi muộn"),
+                                            AttendanceStatus.EarlyLeave => ("badge-late", "Về sớm"),
+                                            AttendanceStatus.OnLeave => ("badge-pending", "Nghỉ phép"),
+                                            AttendanceStatus.OutsideShift => ("badge-late", "Ngoài ca"),
+                                            _ => ("badge-absent", "Vắng mặt")
+                                        };
+                                    }
+                                    <span class="badge @cls">@label</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div>
+        <div class="check-card">
+            <div class="today-date">@VietnamTime.Today.ToString("dd/MM/yyyy")</div>
+            <div class="clock" id="liveClock">--:--</div>
+            <div class="status">
+                @if (todayList.Count == 0)
+                {
+                    <span>Chưa chấm công ca nào hôm nay</span>
+                }
+                else
+                {
+                    <span>@todayList.Count ca · Tổng @totalWorkedToday.ToString("0.#")h</span>
+                }
+            </div>
+            @if (availableShifts.Count > 0)
+            {
+                <a asp-controller="Attendance" asp-action="Index" class="btn btn-check">⏰ Vào trang chấm công</a>
+            }
+            else if (todayList.Any())
+            {
+                <p class="worked-summary">✓ Đã hoàn thành tất cả ca <br/><strong>@totalWorkedToday.ToString("0.#")h</strong> hôm nay</p>
+            }
+        </div>
+
+        <div class="panel mt-20">
+            <h2>Ca làm việc hôm nay</h2>
+            @if (todayList.Count == 0 && availableShifts.Count == 0)
+            {
+                <p class="text-muted">Hôm nay không có ca làm việc nào được phân.</p>
+            }
+            else
+            {
+                <div class="info-list">
+                    @foreach (var a in todayList)
+                    {
+                        <div class="info-row">
+                            <span class="key">@a.Shift?.Name</span>
+                            <span class="val">
+                                @FormatOrDash(a.CheckInTime) →
+                                @FormatOrDash(a.CheckOutTime)
+                                @if (a.WorkedHours > 0)
+                                {
+                                    <text> · @a.WorkedHours.ToString("0.#")h</text>
+                                }
+                            </span>
+                        </div>
+                    }
+                    @foreach (var s in availableShifts)
+                    {
+                        <div class="info-row">
+                            <span class="key">@s.Name</span>
+                            <span class="val text-muted">@s.StartTime.ToString(@"hh\:mm") - @s.EndTime.ToString(@"hh\:mm") · chờ chấm</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="panel mt-20">
+            <h2>Thông tin cá nhân</h2>
+            <div class="info-list">
+                <div class="info-row"><span class="key">Mã NV</span><span class="val">@employee.EmployeeCode</span></div>
+                <div class="info-row"><span class="key">Phòng ban</span><span class="val">@(employee.Department?.Name ?? "-")</span></div>
+                <div class="info-row"><span class="key">Ca cố định</span><span class="val">@(employee.Shift?.Name ?? "Linh hoạt (chọn theo ngày)")</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        function updateClock() {
+            const fmt = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            document.getElementById('liveClock').textContent = fmt.format(new Date());
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+}

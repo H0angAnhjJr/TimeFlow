@@ -1,0 +1,60 @@
+@model TimeFlow.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-layout">
+    <div class="auth-hero">
+        <div>
+            <a href="/" class="brand-link">
+                <span class="logo-mark">T</span>
+                <span>TimeFlow</span>
+            </a>
+        </div>
+        <div>
+            <h2>Chấm công<br>thông minh hơn<br>mỗi ngày.</h2>
+            <p>Theo dõi giờ làm và quản lý nhân sự trong tầm tay.</p>
+        </div>
+        <div class="quote">© 2026 · Lương Việt Hoàng</div>
+    </div>
+    <div class="auth-form-wrap">
+        <div class="auth-form">
+            <h1>Chào mừng trở lại 👋</h1>
+            <p class="sub">Đăng nhập để tiếp tục quản lý chấm công.</p>
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+                }
+
+                <div class="form-field">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" autocomplete="username" placeholder="you@example.com" />
+                    <div asp-validation-for="Email" class="field-errors"></div>
+                </div>
+
+                <div class="form-field">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" autocomplete="current-password" placeholder="••••••••" />
+                    <div asp-validation-for="Password" class="field-errors"></div>
+                </div>
+
+                <div class="form-inline-split">
+                    <label>
+                        <input asp-for="RememberMe" type="checkbox" />
+                        <span>Ghi nhớ đăng nhập</span>
+                    </label>
+                    <a asp-action="ForgotPassword">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Đăng nhập →</button>
+            </form>
+
+            <p class="form-hint">Chưa có tài khoản? <a asp-controller="Account" asp-action="Register">Đăng ký ngay</a></p>
+        </div>
+    </div>
+</div>

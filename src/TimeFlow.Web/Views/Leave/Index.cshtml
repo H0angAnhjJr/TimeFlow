@@ -1,0 +1,121 @@
+@using TimeFlow.Core
+@using TimeFlow.Core.Entities
+@using TimeFlow.Core.Enums
+@model TimeFlow.Web.ViewModels.LeaveRequestViewModel
+@{
+    ViewData["Title"] = "Nghỉ phép";
+    var requests = (List<LeaveRequest>)ViewBag.Requests;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Nghỉ phép</h1>
+        <p>Tạo đơn xin nghỉ và theo dõi trạng thái duyệt</p>
+    </div>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">✓ @TempData["Message"]</div>
+}
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Lịch sử đơn</h2>
+            <span class="badge badge-neutral">@requests.Count đơn</span>
+        </div>
+        @if (requests.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="emoji">🌴</span>
+                <h3>Chưa có đơn nào</h3>
+                <p>Tạo đơn xin nghỉ đầu tiên của bạn ở ô bên phải.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Ngày tạo</th>
+                            <th>Loại</th>
+                            <th>Từ</th>
+                            <th>Đến</th>
+                            <th>Số ngày</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in requests)
+                        {
+                            var days = (r.EndDate - r.StartDate).Days + 1;
+                            <tr>
+                                <td>@VietnamTime.ToVn(r.CreatedAt).ToString("dd/MM/yyyy")</td>
+                                <td>@(r.Type switch {
+                                    LeaveType.Annual => "Nghỉ phép năm",
+                                    LeaveType.Sick => "Nghỉ ốm",
+                                    LeaveType.Unpaid => "Không lương",
+                                    LeaveType.Maternity => "Thai sản",
+                                    _ => "Khác"
+                                })</td>
+                                <td>@r.StartDate.ToString("dd/MM/yyyy")</td>
+                                <td>@r.EndDate.ToString("dd/MM/yyyy")</td>
+                                <td class="cell-tabular">@days</td>
+                                <td>
+                                    @{
+                                        var (cls, label) = r.Status switch
+                                        {
+                                            LeaveStatus.Approved => ("badge-ok", "Đã duyệt"),
+                                            LeaveStatus.Rejected => ("badge-absent", "Từ chối"),
+                                            _ => ("badge-pending", "Chờ duyệt")
+                                        };
+                                    }
+                                    <span class="badge @cls">@label</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="panel">
+        <h2>Tạo đơn mới</h2>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+            }
+            <div class="form-field">
+                <label asp-for="Type"></label>
+                <select asp-for="Type">
+                    <option value="@((int)LeaveType.Annual)">Nghỉ phép năm</option>
+                    <option value="@((int)LeaveType.Sick)">Nghỉ ốm</option>
+                    <option value="@((int)LeaveType.Unpaid)">Nghỉ không lương</option>
+                    <option value="@((int)LeaveType.Maternity)">Nghỉ thai sản</option>
+                    <option value="@((int)LeaveType.Other)">Khác</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label asp-for="StartDate"></label>
+                <input asp-for="StartDate" type="date" />
+                <div asp-validation-for="StartDate" class="field-errors"></div>
+            </div>
+            <div class="form-field">
+                <label asp-for="EndDate"></label>
+                <input asp-for="EndDate" type="date" />
+                <div asp-validation-for="EndDate" class="field-errors"></div>
+            </div>
+            <div class="form-field">
+                <label asp-for="Reason"></label>
+                <textarea asp-for="Reason" rows="3" placeholder="Lý do xin nghỉ..."></textarea>
+                <div asp-validation-for="Reason" class="field-errors"></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Gửi đơn</button>
+        </form>
+    </div>
+</div>

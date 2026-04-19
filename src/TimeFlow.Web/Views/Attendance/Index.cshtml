@@ -1,0 +1,126 @@
+@using TimeFlow.Core
+@using TimeFlow.Core.Entities
+@{
+    ViewData["Title"] = "Chấm công";
+    var todayList = (List<Attendance>)ViewBag.Today;
+    var availableShifts = (List<Shift>)ViewBag.AvailableShifts;
+    var employee = (Employee)ViewBag.Employee;
+    string FormatOrDash(DateTime? utc) => utc.HasValue ? VietnamTime.ToVn(utc.Value).ToString("HH:mm:ss") : "-";
+    var openShift = todayList.FirstOrDefault(a => a.CheckInTime != null && a.CheckOutTime == null);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Chấm công</h1>
+        <p>Chọn ca và check-in / check-out theo ngày</p>
+    </div>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">✓ @TempData["Message"]</div>
+}
+
+<div class="grid-2">
+    <div class="check-card check-card-lg">
+        <div class="today-date">@VietnamTime.Now.ToString("dddd, dd/MM/yyyy", new System.Globalization.CultureInfo("vi-VN"))</div>
+        <div class="clock" id="liveClock">--:--:--</div>
+        <div class="status status-lg">
+            @if (openShift != null)
+            {
+                <span>Đang trong ca <strong>@openShift.Shift?.Name</strong> · Vào @FormatOrDash(openShift.CheckInTime)</span>
+            }
+            else if (availableShifts.Count > 0)
+            {
+                <span>Còn @availableShifts.Count ca chờ chấm hôm nay</span>
+            }
+            else
+            {
+                <span>✓ Đã hoàn thành các ca trong ngày</span>
+            }
+        </div>
+
+        @if (openShift != null)
+        {
+            <form asp-action="CheckOut" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="shiftId" value="@openShift.ShiftId" />
+                <button type="submit" class="btn btn-danger btn-check-lg">🚪 Chấm công ra (@openShift.Shift?.Name)</button>
+            </form>
+        }
+        else if (availableShifts.Count > 0)
+        {
+            <form asp-action="CheckIn" method="post" id="checkInForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="lat" id="lat" />
+                <input type="hidden" name="lng" id="lng" />
+                <input type="hidden" name="location" id="location" />
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                    @foreach (var s in availableShifts)
+                    {
+                        <button type="submit" name="shiftId" value="@s.Id" class="btn btn-check"
+                                style="padding: 14px 22px; font-size: 0.95rem;">
+                            📍 @s.Name <small style="opacity:.85">(@s.StartTime.ToString(@"hh\:mm")-@s.EndTime.ToString(@"hh\:mm"))</small>
+                        </button>
+                    }
+                </div>
+            </form>
+        }
+    </div>
+
+    <div class="panel">
+        <h2>Các ca hôm nay</h2>
+        <div class="info-list">
+            @if (todayList.Count == 0 && availableShifts.Count == 0)
+            {
+                <p class="text-muted">Không có ca nào.</p>
+            }
+            @foreach (var a in todayList)
+            {
+                <div class="info-row">
+                    <span class="key">
+                        <strong>@a.Shift?.Name</strong>
+                        <small class="text-muted" style="display:block;">@a.Shift?.StartTime.ToString(@"hh\:mm") - @a.Shift?.EndTime.ToString(@"hh\:mm")</small>
+                    </span>
+                    <span class="val">
+                        @FormatOrDash(a.CheckInTime) → @FormatOrDash(a.CheckOutTime)
+                        @if (a.WorkedHours > 0)
+                        {
+                            <text>· @a.WorkedHours.ToString("0.#")h</text>
+                        }
+                    </span>
+                </div>
+            }
+            @foreach (var s in availableShifts)
+            {
+                <div class="info-row">
+                    <span class="key">
+                        <strong>@s.Name</strong>
+                        <small class="text-muted" style="display:block;">@s.StartTime.ToString(@"hh\:mm") - @s.EndTime.ToString(@"hh\:mm")</small>
+                    </span>
+                    <span class="val text-muted">Chờ chấm công</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateClock() {
+            const fmt = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            document.getElementById('liveClock').textContent = fmt.format(new Date());
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        const form = document.getElementById('checkInForm');
+        if (form && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                document.getElementById('lat').value = pos.coords.latitude;
+                document.getElementById('lng').value = pos.coords.longitude;
+                document.getElementById('location').value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+            }, () => {});
+        }
+    </script>
+}
